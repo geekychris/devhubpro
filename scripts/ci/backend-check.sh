@@ -9,11 +9,21 @@ set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 
-pg_bin() {
-  local dir cmd
-  dir=$(ls -d /usr/lib/postgresql/*/bin 2>/dev/null | sort -V | while read -r d; do
+# Of the given directories, the highest-versioned one that holds initdb.
+newest_with_initdb() {
+  printf '%s\n' "$@" | sort -V | while read -r d; do
     if [ -x "$d/initdb" ]; then echo "$d"; fi
-  done | tail -n 1)
+  done | tail -n 1
+}
+
+# CLOUDSTACK_PG_BIN, then the distribution's packages, then cloud-stack's
+# postgres-server pack (which is not put on PATH), then PATH.
+pg_bin() {
+  local packs dir cmd
+  packs=${CLOUDSTACK_PACK_CACHE:-${CLOUDSTACK_WORKSPACE:-/workspace}/.cloudstack/packs}
+  dir=$(newest_with_initdb "${CLOUDSTACK_PG_BIN:-}")
+  [ -n "$dir" ] || dir=$(newest_with_initdb /usr/lib/postgresql/*/bin)
+  [ -n "$dir" ] || dir=$(newest_with_initdb "$packs"/postgres-*/bin)
   if [ -z "$dir" ]; then
     cmd=$(command -v initdb || command -v pg_ctl || true)
     if [ -n "$cmd" ]; then dir=$(dirname "$cmd"); fi
