@@ -46,7 +46,8 @@ import org.springframework.test.web.servlet.ResultActions;
     "devportal.telegram.enabled=false",
 })
 @AutoConfigureMockMvc
-@EnabledIfEnvironmentVariable(named = "DEVPORTAL_TEST_DB_URL", matches = ".+")
+@EnabledIfEnvironmentVariable(named = "DEVPORTAL_TEST_DB_URL", matches = ".+",
+    disabledReason = "needs a disposable Postgres: set DEVPORTAL_TEST_DB_URL (scripts/ci/backend-check.sh starts one)")
 class DeploymentRegistryIT {
 
     @DynamicPropertySource

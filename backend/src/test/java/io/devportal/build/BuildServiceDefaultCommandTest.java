@@ -163,12 +163,14 @@ class BuildServiceDefaultCommandTest {
 
     @Test
     void describeWorkspace_callsOutAmbiguityForMultipleComponents() throws IOException {
-        Files.writeString(Files.createDirectories(workspace.resolve("a")).resolve("pom.xml"), "<project/>");
-        Files.writeString(Files.createDirectories(workspace.resolve("b")).resolve("pom.xml"), "<project/>");
+        // Created out of order: the message must not depend on the filesystem's listing order.
+        for (String name : new String[] {"d", "b", "a", "c"}) {
+            Files.writeString(Files.createDirectories(workspace.resolve(name)).resolve("pom.xml"), "<project/>");
+        }
 
         String desc = BuildService.describeWorkspace(workspace);
-        assertThat(desc).contains("pom.xml in a, b").contains("Multiple components")
-            .contains("commandLine override");
+        assertThat(desc).contains("pom.xml in a, b, c, d").contains("Multiple components")
+            .contains("commandLine override").contains("cd a && <build cmd>");
     }
 
     @Test

@@ -1,0 +1,18 @@
+# cloudstack.build.yaml — this repository's one build definition, read identically by
+# the SDLC sandbox, Jenkins pr-check and `cws build run setup build test`. The Gradle
+# backend (backend/) plus two pnpm projects (frontend/, mcp-server/); neither has tests,
+# so they only build.
+#
+# Frontend lint (`pnpm lint`) is not part of the gate yet: it reports errors in the
+# existing code, so there is no commands.lint.
+#
+# REQUIRE_POSTGRES=1 fails the run instead of skipping the database tests. It is on by
+# default only under Jenkins (which sets BUILD_NUMBER). See scripts/ci/backend-check.sh.
+commands:
+    setup: cd frontend && corepack pnpm install --frozen-lockfile && cd ../mcp-server && corepack pnpm install --frozen-lockfile
+    build: cd frontend && corepack pnpm build && cd ../mcp-server && corepack pnpm build
+    test: REQUIRE_POSTGRES="${REQUIRE_POSTGRES:-${BUILD_NUMBER:+1}}" bash scripts/ci/backend-check.sh
+environment:
+    capabilities: [java-21, node-24, postgres-server]
+    env:
+        COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"

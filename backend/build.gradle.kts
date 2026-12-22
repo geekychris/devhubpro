@@ -1,3 +1,5 @@
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
+
 plugins {
     java
     id("org.springframework.boot") version "3.4.5"
@@ -62,6 +64,37 @@ dependencies {
 
 tasks.withType<Test> {
     useJUnitPlatform()
+    testLogging {
+        events("failed", "skipped")
+        exceptionFormat = TestExceptionFormat.FULL
+    }
+
+    // DeploymentRegistryIT and CloudStackIT skip without DEVPORTAL_TEST_DB_URL.
+    // REQUIRE_POSTGRES=1 turns that skip into a failure.
+    val dbUrl = System.getenv("DEVPORTAL_TEST_DB_URL").orEmpty()
+    val requirePostgres = System.getenv("REQUIRE_POSTGRES") == "1"
+    // Inputs, so that changing either one runs the tests again instead of UP-TO-DATE.
+    inputs.property("testDbUrl", dbUrl)
+    inputs.property("requirePostgres", requirePostgres)
+    doFirst {
+        if (requirePostgres && dbUrl.isBlank()) {
+            throw GradleException("REQUIRE_POSTGRES=1 but DEVPORTAL_TEST_DB_URL is unset: the Postgres tests would be skipped")
+        }
+    }
+
+    addTestListener(object : TestListener {
+        override fun beforeSuite(suite: TestDescriptor) {}
+        override fun beforeTest(testDescriptor: TestDescriptor) {}
+        override fun afterTest(testDescriptor: TestDescriptor, result: TestResult) {}
+        override fun afterSuite(suite: TestDescriptor, result: TestResult) {
+            if (suite.parent != null) return
+            println("Tests: total=${result.testCount} passed=${result.successfulTestCount} " +
+                "failed=${result.failedTestCount} skipped=${result.skippedTestCount}")
+            if (result.skippedTestCount > 0 && dbUrl.isBlank()) {
+                println("Skipped tests in DeploymentRegistryIT and CloudStackIT need Postgres: DEVPORTAL_TEST_DB_URL is unset")
+            }
+        }
+    })
 }
 
 // Sync the canonical schema and doc-skeleton from the monorepo root into resources

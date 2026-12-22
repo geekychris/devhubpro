@@ -18,6 +18,7 @@ Postgres is the database of record. Workspaces, secrets, logs, and rendered mani
 - [What it does](#what-it-does)
 - [Tour](#tour)
 - [Quickstart](#quickstart)
+  - [Run the checks locally](#run-the-checks-locally)
 - [Repository layout](#repository-layout)
 - [Configuration](#configuration)
 - [Subsystems in depth](#subsystems-in-depth)
@@ -359,6 +360,28 @@ Then in `~/.claude/mcp.json`:
 ```
 
 Restart Claude Code -> `mcp__devportal__*` tools become available.
+
+### Run the checks locally
+
+The same commands Jenkins `pr-check` runs, from [`cloudstack.build.yaml`](cloudstack.build.yaml). Name the steps: a bare `cws build run` runs only `verify`, which this file does not set, so it tests nothing.
+
+```sh
+cws build run setup build test
+```
+
+Without `cws`, run them from the repository root:
+
+```sh
+(cd frontend && corepack pnpm install --frozen-lockfile && corepack pnpm build)
+(cd mcp-server && corepack pnpm install --frozen-lockfile && corepack pnpm build)
+bash scripts/ci/backend-check.sh
+```
+
+You need JDK 21 and Node 20.19+ or 22.12+ with corepack (Node 25 no longer bundles it: `npm i -g corepack`).
+
+The database tests (`DeploymentRegistryIT`, `CloudStackIT`) need Postgres. The script starts a throwaway one if it finds the server binaries (`initdb`) in `CLOUDSTACK_PG_BIN`, `/usr/lib/postgresql/*/bin`, cloud-stack's `postgres-server` pack or `PATH`. You can instead set `DEVPORTAL_TEST_DB_URL` (and `DEVPORTAL_TEST_DB_USER` / `DEVPORTAL_TEST_DB_PASSWORD`) to a **disposable** database, because the tests write to it. With neither, those tests are skipped; set `REQUIRE_POSTGRES=1` to fail instead. Jenkins requires them.
+
+Only the backend has tests. Frontend lint (`pnpm lint`) is not part of these checks yet.
 
 ### Skills (optional)
 

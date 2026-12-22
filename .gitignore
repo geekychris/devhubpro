@@ -31,6 +31,9 @@ Thumbs.db
 .env.local
 *.pem
 
+# Throwaway Postgres of scripts/ci/backend-check.sh
+.ci-pg.*/
+
 # Local data
 .devportal/
 postgres-data/

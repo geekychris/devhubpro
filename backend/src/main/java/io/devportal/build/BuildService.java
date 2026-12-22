@@ -501,6 +501,7 @@ public class BuildService {
                 .filter(Files::isDirectory)
                 .filter(BuildService::isCandidateDir)
                 .filter(p -> Files.exists(p.resolve(marker)))
+                .sorted()
                 .toList();
         } catch (IOException e) {
             return List.of();
