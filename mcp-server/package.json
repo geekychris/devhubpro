@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "MCP stdio server exposing dev_portal operations to Claude Code",
   "type": "module",
+  "packageManager": "pnpm@9.15.9",
   "private": true,
   "bin": {
     "devportal-mcp": "dist/index.js"

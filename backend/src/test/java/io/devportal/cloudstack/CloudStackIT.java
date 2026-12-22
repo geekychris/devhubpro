@@ -38,7 +38,8 @@ import org.springframework.test.web.servlet.MockMvc;
     "cloudstack.ui-url=http://ui.example:30880",
 })
 @AutoConfigureMockMvc
-@EnabledIfEnvironmentVariable(named = "DEVPORTAL_TEST_DB_URL", matches = ".+")
+@EnabledIfEnvironmentVariable(named = "DEVPORTAL_TEST_DB_URL", matches = ".+",
+    disabledReason = "needs a disposable Postgres: set DEVPORTAL_TEST_DB_URL (scripts/ci/backend-check.sh starts one)")
 class CloudStackIT {
 
     private static final HttpServer FAKE;
