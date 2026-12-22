@@ -1,6 +1,7 @@
 # cloudstack.build.yaml — this repository's one build definition, read identically by
-# the SDLC sandbox, Jenkins pr-check and `cws build run`. The Gradle backend (backend/)
-# plus two pnpm projects (frontend/, mcp-server/); neither has tests, so they only build.
+# the SDLC sandbox, Jenkins pr-check and `cws build run setup build test`. The Gradle
+# backend (backend/) plus two pnpm projects (frontend/, mcp-server/); neither has tests,
+# so they only build.
 #
 # Frontend lint (`pnpm lint`) is not part of the gate yet: it reports errors in the
 # existing code, so there is no commands.lint.

@@ -363,10 +363,10 @@ Restart Claude Code -> `mcp__devportal__*` tools become available.
 
 ### Run the checks locally
 
-The same commands Jenkins `pr-check` runs, from [`cloudstack.build.yaml`](cloudstack.build.yaml):
+The same commands Jenkins `pr-check` runs, from [`cloudstack.build.yaml`](cloudstack.build.yaml). Name the steps: a bare `cws build run` runs only `verify`, which this file does not set, so it tests nothing.
 
 ```sh
-cws build run
+cws build run setup build test
 ```
 
 Without `cws`, run them from the repository root:
